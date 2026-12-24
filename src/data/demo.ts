@@ -12,13 +12,13 @@ export function demoFeed(day: Date): Feed {
   const todo = (id: string, text: string, star = false) => ({ id, text, star, added: Number(id), doneAt: 0 });
   return {
     events: [
-      event('Meeting with Sarah about research outcomes', at(0, 10), at(0, 10)),
-      event('Work at Indigo, shift in Trade and Toys', at(0, 12), at(0, 17)),
-      event('Call home', at(0, 19, 30), at(0, 19, 30)),
-      event('Final exam for COMP 3309', at(1, 9), at(1, 9)),
-      event('Work at Indigo', at(1, 16), at(1, 18)),
+      event('Coffee with a friend at the corner bakery', at(0, 10), at(0, 10)),
+      event('Pottery class, second glaze and firing', at(0, 12), at(0, 17)),
+      event('Movie night', at(0, 19, 30), at(0, 19, 30)),
+      event('Farmers market', at(1, 9), at(1, 9)),
+      event('Swimming with the club', at(1, 16), at(1, 18)),
       {
-        title: 'Term ends',
+        title: 'Library book sale',
         start: at(1, 0),
         end: at(2, 0),
         allDay: true,
@@ -27,13 +27,13 @@ export function demoFeed(day: Date): Feed {
       },
     ],
     list: [
-      todo('1', 'Fix up the Science Sphere website', true),
-      todo('2', 'Send Max the project deliverables and the overview'),
-      todo('3', 'Return library books'),
+      todo('1', 'Repot the monstera', true),
+      todo('2', 'Pick a paint colour for the bookshelf and order it'),
+      todo('3', 'Mend the blue sweater'),
     ],
     ideas: [
-      'Joystick gaming section',
-      'Desk buddy',
+      'Moon phase lamp',
+      'Pocket weather station',
       'Plant that tweets when thirsty',
       'Tiny weather lamp',
       'Bookshelf light',
