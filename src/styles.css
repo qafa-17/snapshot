@@ -1,0 +1,323 @@
+@import '@fontsource/pt-mono/latin-400.css';
+
+:root {
+  --paper: #f5f1e8;
+  --ink: #26262a;
+  --lilac: #6f55bd;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  background: #33284f;
+  color: var(--ink);
+  font:
+    16px/1.4 'PT Mono',
+    ui-monospace,
+    Consolas,
+    monospace;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--lilac);
+  outline-offset: 2px;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The laptop app is see-through: the receipt sits on your real desktop. */
+.desktop,
+.desktop body {
+  background: transparent;
+}
+.desktop #ground {
+  display: none;
+}
+
+#ground,
+#gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#gl {
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* ---- the receipt at rest ---- */
+#scroll {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  outline: none;
+  visibility: hidden;
+}
+#scroll::-webkit-scrollbar {
+  display: none;
+}
+#scroll.on {
+  visibility: visible;
+}
+#sheet {
+  position: relative;
+  width: min(400px, 93vw);
+  margin: calc(34px + var(--safe-top)) auto calc(96px + var(--safe-bottom));
+  filter: drop-shadow(0 12px 16px #0006);
+}
+#layers canvas {
+  display: block;
+  width: 100%;
+}
+#layers canvas:not(:first-child) {
+  position: absolute;
+  inset: 0;
+}
+#layers .shine {
+  position: absolute;
+  inset: 7px 0;
+  opacity: 0;
+  transition: opacity 0.6s;
+  background: linear-gradient(
+      104deg,
+      transparent 30%,
+      rgb(110 135 148 / 0.11) 40%,
+      rgb(255 255 255 / 0.53) 47%,
+      rgb(226 244 246 / 0.39) 50%,
+      rgb(105 130 145 / 0.12) 57%,
+      transparent 68%
+    )
+    58% 0 / 260% 100%;
+}
+#scroll.on .shine {
+  opacity: 1;
+}
+#hits > * {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+}
+@media (hover: hover) {
+  #hits > :hover {
+    background: rgb(111 85 189 / 0.1);
+  }
+}
+
+/* ---- the printer ---- */
+#printer {
+  position: fixed;
+  z-index: 4;
+  left: 50%;
+  bottom: calc(60px + var(--safe-bottom));
+  width: 168px;
+  margin-left: -84px;
+  visibility: hidden;
+  filter: drop-shadow(0 10px 14px #0005);
+}
+#printer svg {
+  display: block;
+}
+#printer.busy .light {
+  animation: blink 0.5s infinite alternate;
+}
+@keyframes blink {
+  to {
+    fill: #7be08a;
+  }
+}
+
+/* ---- paper tabs ---- */
+#tabs {
+  position: fixed;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: calc(14px + var(--safe-bottom));
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+#tabs.on {
+  opacity: 1;
+}
+#tabs.on button {
+  pointer-events: auto;
+}
+#tabs button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  white-space: nowrap;
+  background: var(--paper);
+  box-shadow: 0 3px 10px #0005;
+  font-size: 15px;
+}
+#tabs #tab-add {
+  background: var(--lilac);
+  color: #fff;
+}
+@media (min-width: 720px) {
+  #tabs {
+    left: calc(50% + 200px);
+    right: auto;
+    top: calc(84px + var(--safe-top));
+    bottom: auto;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  #tabs button {
+    padding: 0 18px 0 14px;
+    border-radius: 0 6px 6px 0;
+    transition: transform 0.2s;
+  }
+  #tabs button:hover {
+    transform: translateX(4px);
+  }
+  #sheet {
+    margin-bottom: calc(40px + var(--safe-bottom));
+  }
+}
+
+/* ---- slips ---- */
+.slip {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  top: calc(max(12vh, 24px) + var(--safe-top));
+  width: min(350px, 90vw);
+  padding: 30px 22px 28px;
+  background: linear-gradient(90deg, #ece8df, #fbf9f3 30%, #f1ede4 60%, #faf8f2 80%, #e9e5dc);
+  --tooth: 10px;
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51%
+      repeat-x;
+  transform: translate(calc(50vw + 110%), 20px) rotate(14deg);
+  visibility: hidden;
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1),
+    visibility 0s 0.45s;
+}
+.slip.on {
+  transform: translate(-50%, 0) rotate(-1deg);
+  visibility: visible;
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+body:has(.slip.on) #sheet {
+  filter: drop-shadow(0 12px 16px #0006) brightness(0.82);
+}
+.slip h2 {
+  margin: 0 0 14px;
+  padding: 8px 0;
+  border: dashed var(--ink);
+  border-width: 1.5px 0;
+  font-size: 17px;
+}
+.slip p {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+.slip label {
+  display: block;
+  margin: 10px 0 4px;
+  font-size: 14px;
+}
+.slip label.hidden {
+  margin: 0;
+}
+.slip input:not([type='checkbox']) {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: #fffdf8;
+}
+.slip .star {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  margin: 6px 0 0;
+  cursor: pointer;
+}
+.star input {
+  position: absolute;
+  opacity: 0;
+}
+.star span {
+  width: 26px;
+  height: 26px;
+  background: #b9b3a6;
+  clip-path: polygon(50% 0, 63% 36%, 100% 38%, 71% 61%, 81% 98%, 50% 77%, 19% 98%, 29% 61%, 0 38%, 37% 36%);
+}
+.star input:checked + span {
+  background: #d98f12;
+}
+.star input:focus-visible + span {
+  background: var(--lilac);
+}
+.slip .buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+.slip button {
+  flex: 1;
+  min-height: 46px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: none;
+}
+.slip button.main {
+  border-color: var(--lilac);
+  background: var(--lilac);
+  color: #fff;
+}
+.slip button.wide {
+  width: 100%;
+  margin-top: 10px;
+}
+.slip button:disabled {
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

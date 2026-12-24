@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Snapshot</title>
+    <meta name="description" content="Your day, printed on a receipt." />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com"
+    />
+    <meta name="theme-color" content="#33284f" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Snapshot" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  </head>
+  <body>
+    <canvas id="ground" aria-hidden="true"></canvas>
+    <main id="scroll" tabindex="-1">
+      <div id="sheet" data-solid>
+        <p id="summary" class="hidden" aria-live="polite"></p>
+        <div id="layers" aria-hidden="true"></div>
+        <div id="hits"></div>
+      </div>
+    </main>
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div id="printer" aria-hidden="true"></div>
+    <nav id="tabs" aria-label="Snapshot">
+      <button id="tab-add" data-solid>+ Add</button>
+      <button id="tab-again" data-solid>Reprint</button>
+      <button id="tab-settings" data-solid>Settings</button>
+      <button id="tab-close" data-solid hidden>Put away</button>
+    </nav>
+
+    <form id="add" class="slip" data-solid inert autocomplete="off">
+      <h2>ADD TO THE LIST</h2>
+      <label class="hidden" for="add-text">What needs doing?</label>
+      <input id="add-text" maxlength="200" placeholder="What needs doing?" enterkeyhint="done" required />
+      <label class="star"
+        ><input id="add-star" type="checkbox" /><span></span>Priority, goes to the top</label
+      >
+      <div class="buttons">
+        <button type="button" data-close>Cancel</button><button class="main">Print it</button>
+      </div>
+    </form>
+
+    <form id="settings" class="slip" data-solid inert autocomplete="off">
+      <h2>CONNECT GOOGLE</h2>
+      <p id="settings-status"></p>
+      <label for="settings-url">Script address, or your phone code</label>
+      <input
+        id="settings-url"
+        placeholder="https://script.google.com/.../exec"
+        spellcheck="false"
+        autocapitalize="off"
+        required
+      />
+      <label for="settings-key">Key</label>
+      <input id="settings-key" type="password" spellcheck="false" autocapitalize="off" autocomplete="off" />
+      <div class="buttons">
+        <button type="button" data-close>Close</button
+        ><button class="main" id="settings-save">Connect</button>
+      </div>
+      <button type="button" id="settings-phone" class="wide" hidden>Copy code for my phone</button>
+    </form>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

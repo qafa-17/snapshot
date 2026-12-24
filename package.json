@@ -1,0 +1,52 @@
+{
+  "name": "snapshot",
+  "productName": "Snapshot",
+  "version": "1.0.0",
+  "description": "Your day, printed on a receipt.",
+  "author": "Qanita Farrukh",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "desktop": "npm run build && electron .",
+    "dist": "npm run build && electron-builder --win"
+  },
+  "build": {
+    "appId": "com.qafa17.snapshot",
+    "productName": "Snapshot",
+    "files": [
+      "dist/**",
+      "electron/**"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "electron"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "electron/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "createDesktopShortcut": true
+    }
+  },
+  "dependencies": {
+    "@fontsource/pt-mono": "^5.3.1",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.170.0",
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "prettier": "^3.10.3",
+    "typescript": "5.7",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}
