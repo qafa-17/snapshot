@@ -19,6 +19,12 @@ export interface Todo {
   doneAt: number;
 }
 
+/** What you type on the add slip. */
+export interface NewItem {
+  text: string;
+  star: boolean;
+}
+
 export interface Idea {
   text: string;
   link: string;

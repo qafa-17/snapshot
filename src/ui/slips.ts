@@ -1,4 +1,5 @@
 import type { App } from '../app';
+import { AddList } from './add-list';
 import type { Store } from '../data/store';
 import type { Connection } from '../data/types';
 
@@ -38,17 +39,13 @@ export function unpackCode(text: string): Connection | null {
 export function setUpSlips(app: App, store: Store | null) {
   for (const b of document.querySelectorAll<HTMLElement>('[data-close]')) b.onclick = () => closeSlips();
 
-  const text = $<HTMLInputElement>('add-text');
-  const star = $<HTMLInputElement>('add-star');
-  $('tab-add').onclick = () => openSlip('add');
-  $<HTMLFormElement>('add').onsubmit = (e) => {
-    e.preventDefault();
-    const value = text.value.trim();
-    if (!value) return;
+  const draft = new AddList((items) => {
     closeSlips();
-    app.add(value, star.checked);
-    text.value = '';
-    star.checked = false;
+    app.add(items);
+  });
+  $('tab-add').onclick = () => {
+    openSlip('add');
+    draft.focus();
   };
 
   const status = $('settings-status');

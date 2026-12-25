@@ -33,8 +33,10 @@ function demoSource(): Source {
     get current() {
       return { ...feed, list: feed.list.map((t) => ({ ...t })) };
     },
-    add: (text, star) =>
-      void feed.list.push({ id: `${Date.now()}`, text, star, added: Date.now(), doneAt: 0 }),
+    add: (items) => {
+      const now = Date.now();
+      feed.list.push(...items.map((item, i) => ({ ...item, id: `${now + i}`, added: now + i, doneAt: 0 })));
+    },
     check: (id, done) => {
       const todo = feed.list.find((t) => t.id === id);
       if (todo) todo.doneAt = done ? +app.clock() : 0;

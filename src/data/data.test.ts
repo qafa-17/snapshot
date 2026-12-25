@@ -3,6 +3,7 @@ import { clock, dayKey, dayNumber, midnight, weekNumber } from './dates';
 import { safeLink, sectionsFor, todosFor } from './day';
 import { pickIndex, pickSome } from './rotate';
 import { SCRIPT_URL } from './store';
+import { splitList } from '../ui/add-list';
 import type { CalendarEvent, Todo } from './types';
 
 const day = new Date(2026, 11, 22, 9, 30);
@@ -117,4 +118,17 @@ describe('safety', () => {
     expect(SCRIPT_URL.test('https://script.google.com.evil.com/macros/s/a/exec')).toBe(false);
   });
   it('makes stable day keys', () => expect(dayKey(day)).toBe('2026-12-22'));
+});
+
+describe('pasting a list', () => {
+  it('makes one item per line and drops bullets, numbers and checkboxes', () => {
+    expect(splitList('- milk\r\n* [ ] eggs\n\n2. bread\n  \u2022 [x] tea  \n3 lemons\n[ ] rice')).toEqual([
+      'milk',
+      'eggs',
+      'bread',
+      'tea',
+      '3 lemons',
+      'rice',
+    ]);
+  });
 });

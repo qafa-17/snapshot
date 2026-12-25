@@ -1,5 +1,5 @@
 import { dayKey, midnight } from './dates';
-import type { Connection, Feed, Todo } from './types';
+import type { Connection, Feed, NewItem, Todo } from './types';
 
 /**
  * Your data, kept on the device and synced with the Google script.
@@ -67,17 +67,23 @@ export class Store {
     return { ...this.feed, list };
   }
 
-  add(text: string, star: boolean) {
-    const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-    this.change({ fn: 'add', args: [{ id, text, star, added: Date.now(), doneAt: 0 }] });
+  add(items: NewItem[]) {
+    const now = Date.now();
+    this.change(
+      ...items.map(({ text, star }, i): Change => {
+        const id = `${now.toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+        // A millisecond apart, so they keep the order they were typed in.
+        return { fn: 'add', args: [{ id, text, star, added: now + i, doneAt: 0 }] };
+      }),
+    );
   }
 
   check(id: string, done: boolean) {
     this.change({ fn: 'check', args: [id, done ? Date.now() : 0] });
   }
 
-  private change(change: Change) {
-    this.queue.push(change);
+  private change(...changes: Change[]) {
+    this.queue.push(...changes);
     write('queue', this.queue);
     void this.flush().catch(() => {}); // stays in the queue and is tried again on the next refresh
   }

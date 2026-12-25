@@ -2,7 +2,7 @@
 
 Your day, printed on a receipt.
 
-Open the app and a little lilac printer shoots out a receipt, which curls through the air and unrolls in the middle of your screen. It has today's calendar, your to-do list, a look at tomorrow, a few ideas for "maybe soon" and a quote. At midnight it prints a new one.
+Open the app and a little wine-red printer shoots out a receipt, which curls through the air and unrolls in the middle of your screen. It has today's calendar, your to-do list, a look at tomorrow, a few ideas for "maybe soon" and a quote. At midnight it prints a new one.
 
 - **On Windows** the receipt floats over your real desktop. Clicks go through everything except the paper.
 - **On iPhone** it's a web app on the home screen, with a new background every week.
@@ -14,7 +14,7 @@ To see it with sample data, add `?demo` to the web address.
 
 | To | Do this |
 |---|---|
-| Add to the list | **+ Add**. Give it a star to put it at the top. |
+| Add to the list | **+ Add**. Press Enter after each item to add more, or paste a whole list. Star the ones that go at the top. |
 | Finish something | Tap it. It's crossed out until midnight. Tap again to undo. |
 | Open an idea | Tap it. Ideas without a link open your sheet. |
 | Put the receipt away (Windows) | **Put away** or Esc. Click the tray icon to print it again. |
@@ -65,6 +65,8 @@ No Node.js? In the repo's **Actions** tab, run **Build Windows app** and downloa
 | Suns, dividers, flower stamps (one a day) | `src/art/suns.ts`, `dividers.ts`, `stamps.ts` |
 | Weekly backgrounds | `src/art/backgrounds.ts` |
 | Bullet colours | `src/art/bullets.ts` |
+| Printer | `src/art/printer.webp`, and where its slot is in `src/art/printer.ts` |
+| Button colour | `--accent` in `src/styles.css` |
 | Ink, paper and sheen | the constants at the top of `src/receipt/receipt.ts` |
 
 Every library goes through everything once, in a shuffled order, before anything repeats. The choice depends only on the date, so your phone and laptop always match.
@@ -76,7 +78,7 @@ src/data/       dates, sync, what goes on today's receipt
 src/receipt/    text.ts     prints letters on a real receipt printer's dot grid
                 receipt.ts  lays out and draws the paper
                 paper3d.ts  bends it in 3D with Three.js
-src/art/        every drawing, made in code with a wobbly ink pen
+src/art/        every drawing, made in code with a wobbly ink pen, and the printer
 src/app.ts      the printing sequence, tapping, midnight
 apps-script/    reads Google Calendar, keeps the list and ideas in a Google Sheet
 electron/       the see-through Windows app
@@ -88,4 +90,4 @@ The receipt is drawn once and used twice: first as the texture on a 3D ribbon, t
 
 ## Credits
 
-All artwork was drawn for this project. The receipt letters are based on [PT Mono](https://fonts.google.com/specimen/PT+Mono) by ParaType, under the SIL Open Font License.
+All artwork was made for this project. The printer was modelled and rendered in Blender. The receipt letters are based on [PT Mono](https://fonts.google.com/specimen/PT+Mono) by ParaType, under the SIL Open Font License.

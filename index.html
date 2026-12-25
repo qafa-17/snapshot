@@ -38,13 +38,10 @@
 
     <form id="add" class="slip" data-solid inert autocomplete="off">
       <h2>ADD TO THE LIST</h2>
-      <label class="hidden" for="add-text">What needs doing?</label>
-      <input id="add-text" maxlength="200" placeholder="What needs doing?" enterkeyhint="done" required />
-      <label class="star"
-        ><input id="add-star" type="checkbox" /><span></span>Priority, goes to the top</label
-      >
+      <ol id="add-rows"></ol>
+      <p class="hint">Enter starts a new line. Star what matters most. You can paste a whole list too.</p>
       <div class="buttons">
-        <button type="button" data-close>Cancel</button><button class="main">Print it</button>
+        <button type="button" data-close>Cancel</button><button class="main" id="add-print">Print</button>
       </div>
     </form>
 

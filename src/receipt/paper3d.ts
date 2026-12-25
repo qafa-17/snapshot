@@ -15,8 +15,6 @@ import {
 import { SHEEN, WIDTH } from './receipt';
 
 const ROWS = 260;
-/** Width of the paper while it is still in the printer's slot. */
-const SLOT_WIDTH = 88;
 /** When the paper has fully landed, in seconds. */
 export const LANDED = 2.72;
 export const PRINT_START = 0.45;
@@ -61,6 +59,8 @@ interface Stage {
   top: number;
   /** Height of the printer's slot above the bottom of the stage. */
   slot: number;
+  /** Width of the paper while it is still in the slot. */
+  slotWidth: number;
 }
 
 /**
@@ -132,7 +132,7 @@ export class Paper3D {
 
   /** Draws the paper as it looks `t` seconds in. */
   draw(t: number) {
-    const { width, height, paperWidth, top, slot } = this.stage;
+    const { width, height, paperWidth, top, slot, slotWidth } = this.stage;
     const L = this.length;
     const printed = easeOut(during(t, PRINT_START, 0.55));
     const rolled = easeInOut(during(t, 1.02, 0.62));
@@ -174,13 +174,15 @@ export class Paper3D {
 
     const hop = Math.sin(Math.PI * rolled);
     const waiting = 1 - easeInOut(during(t, 1.6, 0.7)); // hangs mid-screen, then the top rises as it opens
-    const small = SLOT_WIDTH / WIDTH;
-    this.mesh.scale.setScalar(small + (paperWidth / WIDTH - small) * rolled);
-    this.mesh.position.set(
-      hop * width * 0.05,
-      (slot - height / 2) * inSlot + (height / 2 - top - waiting * height * 0.36) * rolled + hop * 40,
-      hop * 120,
-    );
+    const small = slotWidth / WIDTH;
+    const scale = small + (paperWidth / WIDTH - small) * rolled;
+    const slotY = slot - height / 2;
+    let up = slotY * inSlot + (height / 2 - top - waiting * height * 0.36) * rolled + hop * 40;
+    // As it leaves the slot, the loose end pulls up and away instead of sliding down over the printer.
+    const looseEnd = up + (this.y[ROWS] - holdY) * scale;
+    up += Math.max(0, slotY + 60 * rolled - looseEnd) * (1 - easeInOut(during(rolled, 0.4, 0.6)));
+    this.mesh.scale.setScalar(scale);
+    this.mesh.position.set(hop * width * 0.05, up, hop * 120);
     this.mesh.rotation.set(0, hop * 0.75, hop * -0.22);
     this.renderer.render(this.scene, this.camera);
   }

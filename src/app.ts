@@ -1,9 +1,9 @@
 import { BACKGROUNDS, drawBackground } from './art/backgrounds';
-import { printerSVG } from './art/printer';
+import { PRINTER, type Printer } from './art/printer';
 import { dayKey, midnight, weekNumber } from './data/dates';
 import { sectionsFor } from './data/day';
 import { pickIndex } from './data/rotate';
-import type { Feed } from './data/types';
+import type { Feed, NewItem } from './data/types';
 import { LANDED, Paper3D, TEAR_OFF, during, easeInOut, easeOut, PRINT_START } from './receipt/paper3d';
 import { crossOut, layer, makeReceipt, type Placed, type Receipt } from './receipt/receipt';
 import type { Ctx } from './art/pen';
@@ -12,7 +12,7 @@ import type { Ctx } from './art/pen';
 export interface Source {
   readonly connected: boolean;
   readonly current: Feed;
-  add(text: string, star: boolean): void;
+  add(items: NewItem[]): void;
   check(id: string, done: boolean): void;
   refresh(now: Date): Promise<void>;
 }
@@ -20,9 +20,6 @@ export interface Source {
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/** The printer's slot sits this far above the bottom of the printer (168px wide, slot at 47 of 170). */
-const SLOT_IN_PRINTER = (168 / 200) * (170 - 47);
 
 export class App {
   /** Set by main.ts. Opens the connect slip. */
@@ -36,19 +33,24 @@ export class App {
   private pen: Ctx | null = null;
   private paper3d: Paper3D | null = null;
   private run = 0;
+  private graphicsLost = false;
+  private printer!: Printer;
   private desktop = document.documentElement.classList.contains('desktop');
 
   constructor(private source: Source) {
-    $('printer').innerHTML = printerSVG();
+    this.usePrinter(PRINTER);
     try {
       this.paper3d = new Paper3D($<HTMLCanvasElement>('gl'));
     } catch {
       this.paper3d = null; // no 3D on this device: the receipt simply appears
     }
+    // Graphics can restart at any time, for example after a driver update or just after launch.
     $('gl').addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
-      this.land();
+      this.graphicsLost = true;
+      $('gl').style.visibility = 'hidden';
     });
+    $('gl').addEventListener('webglcontextrestored', () => (this.graphicsLost = false));
     let width = 0;
     new ResizeObserver(() => {
       if (innerWidth === width) return;
@@ -65,6 +67,18 @@ export class App {
       if (!this.tick()) void this.refresh();
     });
     addEventListener('online', () => void this.refresh());
+  }
+
+  usePrinter(printer: Printer) {
+    this.printer = printer;
+    const img = new Image();
+    img.src = printer.src;
+    img.alt = '';
+    const { style } = $('printer');
+    style.width = `${printer.width}px`;
+    style.marginLeft = `${-printer.width / 2}px`;
+    style.aspectRatio = String(printer.aspect);
+    $('printer').replaceChildren(img);
   }
 
   /** At midnight, prints the new day. Returns true if it did. */
@@ -103,18 +117,23 @@ export class App {
     }
   }
 
-  private printerIn(): Promise<unknown> {
+  private async printerIn() {
     const printer = $('printer');
+    await printer
+      .querySelector('img')
+      ?.decode()
+      .catch(() => {}); // never slide in half loaded
     printer.style.visibility = 'visible';
     printer.style.transform = '';
-    printer.classList.add('busy');
-    return printer.animate([{ transform: 'translateY(320px)' }, { transform: 'none' }], {
+    await printer.animate([{ transform: 'translateY(340px)' }, { transform: 'none' }], {
       duration: 350,
       easing: 'cubic-bezier(.2,.9,.3,1)',
     }).finished;
   }
 
-  private fly(run: number): Promise<void> {
+  private async fly(run: number): Promise<void> {
+    for (let i = 0; this.graphicsLost && i < 20; i++) await wait(100);
+    if (this.graphicsLost || run !== this.run) return;
     const receipt = this.receipt!;
     const paper3d = this.paper3d!;
     const printer = $('printer');
@@ -130,19 +149,20 @@ export class App {
       height: innerHeight,
       paperWidth: sheet.offsetWidth,
       top: sheet.offsetTop,
-      slot: innerHeight - printer.offsetTop - printer.offsetHeight + SLOT_IN_PRINTER,
+      slot: innerHeight - printer.offsetTop - printer.offsetHeight * this.printer.slotY,
+      slotWidth: printer.offsetWidth * this.printer.slotWidth,
     });
     $('gl').style.visibility = 'visible';
 
     return new Promise((done, fail) => {
       let started = 0;
       const frame = (now: number) => {
-        if (run !== this.run) return done();
+        if (run !== this.run || this.graphicsLost) return done();
         started ||= now;
         const t = PRINT_START - 0.05 + (now - started) / 1000;
         try {
           const shake = t > PRINT_START && t < TEAR_OFF ? Math.sin(t * 90) * 2.2 : 0;
-          printer.style.transform = `translate(${shake}px, ${340 * easeInOut(during(t, TEAR_OFF, 0.5))}px)`;
+          printer.style.transform = `translate(${shake}px, ${380 * easeInOut(during(t, TEAR_OFF, 0.5))}px)`;
           paper3d.draw(t);
         } catch (e) {
           return fail(e as Error);
@@ -161,7 +181,6 @@ export class App {
     $('tabs').classList.add('on');
     $('gl').style.visibility = 'hidden';
     $('printer').style.visibility = 'hidden';
-    $('printer').classList.remove('busy');
   }
 
   private sections() {
@@ -260,10 +279,11 @@ export class App {
     if (this.receipt && this.fingerprint() !== this.shown) this.build();
   }
 
-  add(text: string, star: boolean) {
-    this.source.add(text, star);
+  add(items: NewItem[]) {
+    this.source.add(items);
     this.update();
-    const item = this.receipt?.placed.filter((p) => p.row.todo).find((p) => p.row.text === text);
+    const added = new Set(items.map((i) => i.text));
+    const item = this.receipt?.placed.find((p) => p.row.todo && added.has(p.row.text));
     if (!item) return;
     const scale = $('sheet').offsetWidth / 400;
     $('scroll').scrollTo({ top: item.y * scale - innerHeight * 0.4, behavior: calm() ? 'auto' : 'smooth' });
